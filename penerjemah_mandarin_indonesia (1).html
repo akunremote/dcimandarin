@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penerjemah & Kamus Dasar Mandarin - Indonesia</title>
+    <!-- Tailwind CSS untuk tampilan modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pustaka pinyin-pro dari CDN untuk konversi Hanzi ke Pinyin bernada secara otomatis -->
+    <script src="https://unpkg.com/pinyin-pro"></script>
+    <!-- Font Inter & Noto Sans SC untuk kejelasan huruf Latin dan karakter Hanzi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        chinese: ['"Noto Sans SC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Animasi halus untuk toast notification */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+        /* Sembunyikan scrollbar horizontal pada tab kategori */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animasi gelombang suara saat merekam (Voice Note) */
+        @keyframes soundWave {
+            0%, 100% { height: 6px; }
+            50% { height: 22px; }
+        }
+        .wave-bar {
+            animation: soundWave 0.8s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+        /* Efek denyut cincin mikrofon aktif */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+        .mic-recording {
+            animation: pulseRing 1.4s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Aplikasi -->
+    <header class="bg-gradient-to-r from-rose-600 to-red-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 bg-white/15 backdrop-blur-sm rounded-xl flex items-center justify-center font-chinese font-bold text-xl border border-white/25">
+                    译
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">Mandarin ↔ Indonesia</h1>
+                    <p class="text-xs text-rose-100">Percakapan Suara, Teks & Kamus</p>
+                </div>
+            </div>
+            <span id="networkBadge" class="text-xs bg-emerald-500/25 border border-emerald-300/40 text-emerald-50 px-2.5 py-1 rounded-full font-medium">
+                Online
+            </span>
+        </div>
+
+        <!-- Navigasi Mode Utama (Satu Tangan) -->
+        <div class="max-w-xl mx-auto px-4 pb-2.5">
+            <div class="grid grid-cols-3 gap-1.5 bg-red-900/35 p-1 rounded-xl border border-white/15">
+                <button type="button" data-tab="voice" class="nav-tab-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-rose-700 shadow-xs transition flex items-center justify-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <span>Suara (VN)</span>
+                </button>
+                <button type="button" data-tab="text" class="nav-tab-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium text-rose-100 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                    </svg>
+                    <span>Teks</span>
+                </button>
+                <button type="button" data-tab="vocab" class="nav-tab-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium text-rose-100 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span>Kamus</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-xl w-full mx-auto px-4 py-4 space-y-5">
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 1: PERCAKAPAN SUARA DUA ARAH (VOICE NOTE / LIVE)   -->
+        <!-- ========================================================= -->
+        <section id="tab-voice" class="space-y-4">
+            
+            <!-- Panel Kontrol & Sakelar Auto-Speak -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700">Bicara Otomatis (Auto-Speak)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="clearChatBtn" type="button" title="Hapus riwayat percakapan"
+                        class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition">
+                        Bersihkan
+                    </button>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="autoSpeakToggle" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Area Gelembung Percakapan Dua Arah -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
+                <div id="chatContainer" class="p-4 space-y-3.5 min-h-[260px] max-h-[420px] overflow-y-auto bg-slate-50/70">
+                    <!-- Placeholder awal sebelum ada percakapan -->
+                    <div id="chatEmptyState" class="h-56 flex flex-col items-center justify-center text-center px-4 space-y-2.5">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Siap Percakapan Dua Arah</p>
+                        <p class="text-xs text-slate-500 max-w-xs leading-relaxed">
+                            Tekan tombol <strong class="text-rose-600">Bicara Indonesia</strong> untuk Anda berbicara, atau <strong class="text-amber-600">Bicara Mandarin</strong> untuk lawan bicara Anda.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bar Status Merekam & Gelombang Suara Live -->
+                <div id="recordingOverlay" class="hidden bg-rose-50 border-t border-rose-200 px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <!-- Animasi Gelombang Suara -->
+                        <div class="flex items-center justify-center gap-1 h-6 w-8 shrink-0">
+                            <span class="wave-bar w-1 bg-rose-600 rounded-full"></span>
+                            <span class="wave-bar w-1 bg-rose-600 rounded-full"></span>
+                            <span class="wave-bar w-1 bg-rose-600 rounded-full"></span>
+                            <span class="wave-bar w-1 bg-rose-600 rounded-full"></span>
+                            <span class="wave-bar w-1 bg-rose-600 rounded-full"></span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="recordingStatusLabel" class="text-xs font-bold text-rose-700">Mendengarkan...</p>
+                            <p id="interimTranscript" class="text-sm text-slate-700 truncate italic">Silakan mulai berbicara...</p>
+                        </div>
+                    </div>
+                    <button id="stopRecordBtn" type="button"
+                        class="px-3 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 shrink-0">
+                        Selesai
+                    </button>
+                </div>
+
+                <!-- Dua Tombol Mikrofon Besar Terpisah (Satu Tangan) -->
+                <div class="p-3.5 bg-white border-t border-slate-200/80 grid grid-cols-2 gap-3">
+                    <!-- Tombol Pembicara 1: Indonesia -->
+                    <button id="micIdBtn" type="button"
+                        class="flex flex-col items-center justify-center gap-1.5 py-4 px-3 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 text-white shadow-sm hover:from-rose-700 hover:to-red-800 active:scale-95 transition select-none">
+                        <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                            </svg>
+                        </div>
+                        <span class="font-bold text-sm leading-tight">🇮🇩 Bicara Indonesia</span>
+                        <span class="text-[11px] text-rose-100">Terjemah ke Mandarin</span>
+                    </button>
+
+                    <!-- Tombol Pembicara 2: Mandarin -->
+                    <button id="micZhBtn" type="button"
+                        class="flex flex-col items-center justify-center gap-1.5 py-4 px-3 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm hover:from-amber-600 hover:to-orange-700 active:scale-95 transition select-none">
+                        <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                            </svg>
+                        </div>
+                        <span class="font-bold text-sm leading-tight">🇨🇳 Bicara Mandarin</span>
+                        <span class="text-[11px] text-amber-100">Terjemah ke Indonesia</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Catatan Kompatibilitas Browser Mobile -->
+            <div id="speechWarningBox" class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-800 space-y-1">
+                <p class="font-semibold flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    </svg>
+                    Info Akses Mikrofon HP:
+                </p>
+                <p class="text-amber-700 leading-relaxed">
+                    Gunakan browser <strong>Google Chrome di Android</strong> (atau Safari di iOS) dan pilih <strong>Izinkan (Allow)</strong> saat diminta izin mikrofon. Jika dibuka langsung dari file lokal tanpa server dan mikrofon diblokir oleh kebijakan keamanan browser, gunakan tab <strong>Teks</strong> dengan fitur mikrofon keyboard HP (Gboard).
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 2: KARTU PENERJEMAH TEKS MANUAL                    -->
+        <!-- ========================================================= -->
+        <section id="tab-text" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- Pemilih Arah Bahasa -->
+            <div class="bg-slate-50 border-b border-slate-200/80 px-3 py-2.5 flex items-center justify-between">
+                <div class="flex-1 text-center">
+                    <span id="sourceLangLabel" class="font-semibold text-sm text-slate-700">🇮🇩 Indonesia</span>
+                </div>
+                
+                <button id="swapLangBtn" type="button" aria-label="Tukar Bahasa" 
+                    class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-300 active:scale-95 transition shadow-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                </button>
+
+                <div class="flex-1 text-center">
+                    <span id="targetLangLabel" class="font-semibold text-sm text-rose-700">🇨🇳 Mandarin</span>
+                </div>
+            </div>
+
+            <!-- Area Input Teks -->
+            <div class="p-4">
+                <div class="relative">
+                    <textarea id="inputText" rows="3" 
+                        placeholder="Ketik kata atau kalimat bahasa Indonesia di sini..."
+                        class="w-full text-base sm:text-lg text-slate-800 placeholder-slate-400 bg-transparent border-0 focus:ring-0 resize-none p-0 pr-8"></textarea>
+                    
+                    <!-- Tombol Hapus Teks -->
+                    <button id="clearInputBtn" type="button" title="Hapus teks"
+                        class="hidden absolute top-0 right-0 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Baris Kontrol Input -->
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button id="speakSourceBtn" type="button" 
+                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        Dengar Asal
+                    </button>
+
+                    <button id="translateBtn" type="button"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-xl shadow-sm transition active:scale-95">
+                        <span>Terjemahkan</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Hasil Terjemahan -->
+            <div id="resultBox" class="hidden bg-rose-50/70 border-t border-rose-100 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="space-y-1 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Hasil Terjemahan</span>
+                            <span id="sourceTag" class="text-[11px] px-2 py-0.5 rounded-md bg-white text-slate-500 border border-slate-200">Online</span>
+                        </div>
+                        
+                        <!-- Teks Utama Hasil (Hanzi atau Indonesia) -->
+                        <p id="translatedMain" class="text-2xl sm:text-3xl font-bold text-slate-900 font-chinese leading-snug break-words"></p>
+                        
+                        <!-- Teks Pinyin (Cara Baca) -->
+                        <p id="translatedPinyin" class="text-sm sm:text-base font-medium text-rose-700 break-words"></p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Hasil (Suara & Salin) -->
+                <div class="pt-2 flex flex-wrap items-center gap-2">
+                    <button id="speakTargetBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-xs transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        Dengar Pengucapan
+                    </button>
+
+                    <button id="copyResultBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        Salin Hasil
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indikator Loading -->
+            <div id="loadingBox" class="hidden bg-slate-50 border-t border-slate-100 p-5 text-center">
+                <div class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-600">
+                    <svg class="animate-spin h-5 w-5 text-rose-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Menerjemahkan...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 3: KOSAKATA DASAR SEHARI-HARI (BISA OFFLINE)       -->
+        <!-- ========================================================= -->
+        <section id="tab-vocab" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-bold text-base sm:text-lg text-slate-800">Kosakata Dasar Sehari-hari</h2>
+                    <p class="text-xs text-slate-500">Ketuk ikon speaker untuk mendengar atau ketuk kartu untuk mengisi penerjemah</p>
+                </div>
+            </div>
+
+            <!-- Tab Kategori -->
+            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+
+            <!-- Daftar Kartu Kosakata -->
+            <div id="vocabList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Singkat -->
+    <footer class="max-w-xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
+        <p>Tips: Aktifkan volume media HP Anda agar lawan bicara dapat mendengar hasil terjemahan suara.</p>
+    </footer>
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg max-w-[90vw] text-center">
+        Pesan notifikasi
+    </div>
+
+    <script>
+        /**
+         * Kamus Dasar Offline & Data Kosakata Sehari-hari
+         * Berfungsi ganda:
+         * 1. Sebagai bahan belajar cepat di tab Kamus
+         * 2. Sebagai cadangan (fallback) otomatis jika ponsel sedang offline atau API lambat
+         */
+        const VOCAB_DATA = [
+            // Kategori: Sapaan
+            { category: "Sapaan", id: "halo", hanzi: "你好", pinyin: "nǐ hǎo" },
+            { category: "Sapaan", id: "apa kabar", hanzi: "你好吗？", pinyin: "nǐ hǎo ma?" },
+            { category: "Sapaan", id: "selamat pagi", hanzi: "早上好", pinyin: "zǎoshang hǎo" },
+            { category: "Sapaan", id: "selamat malam", hanzi: "晚上好", pinyin: "wǎnshang hǎo" },
+            { category: "Sapaan", id: "terima kasih", hanzi: "谢谢", pinyin: "xièxie" },
+            { category: "Sapaan", id: "sama-sama", hanzi: "不客气", pinyin: "bú kèqi" },
+            { category: "Sapaan", id: "maaf", hanzi: "对不起", pinyin: "duìbuqǐ" },
+            { category: "Sapaan", id: "tidak apa-apa", hanzi: "没关系", pinyin: "méi guānxi" },
+            { category: "Sapaan", id: "sampai jumpa", hanzi: "再见", pinyin: "zàijiàn" },
+            { category: "Sapaan", id: "permisi", hanzi: "请问", pinyin: "qǐngwèn" },
+
+            // Kategori: Angka
+            { category: "Angka", id: "satu", hanzi: "一", pinyin: "yī" },
+            { category: "Angka", id: "dua", hanzi: "二", pinyin: "èr" },
+            { category: "Angka", id: "tiga", hanzi: "三", pinyin: "sān" },
+            { category: "Angka", id: "empat", hanzi: "四", pinyin: "sì" },
+            { category: "Angka", id: "lima", hanzi: "五", pinyin: "wǔ" },
+            { category: "Angka", id: "enam", hanzi: "六", pinyin: "liù" },
+            { category: "Angka", id: "tujuh", hanzi: "七", pinyin: "qī" },
+            { category: "Angka", id: "delapan", hanzi: "八", pinyin: "bā" },
+            { category: "Angka", id: "sembilan", hanzi: "九", pinyin: "jiǔ" },
+            { category: "Angka", id: "sepuluh", hanzi: "十", pinyin: "shí" },
+
+            // Kategori: Makan & Minum
+            { category: "Makan & Minum", id: "makan", hanzi: "吃", pinyin: "chī" },
+            { category: "Makan & Minum", id: "minum", hanzi: "喝", pinyin: "hē" },
+            { category: "Makan & Minum", id: "air", hanzi: "水", pinyin: "shuǐ" },
+            { category: "Makan & Minum", id: "nasi", hanzi: "米饭", pinyin: "mǐfàn" },
+            { category: "Makan & Minum", id: "saya mau minum air", hanzi: "我要喝水", pinyin: "wǒ yào hē shuǐ" },
+            { category: "Makan & Minum", id: "ayo makan", hanzi: "我们去吃饭吧", pinyin: "wǒmen qù chīfàn ba" },
+            { category: "Makan & Minum", id: "enak", hanzi: "好吃", pinyin: "hǎochī" },
+            { category: "Makan & Minum", id: "kopi", hanzi: "咖啡", pinyin: "kāfēi" },
+            { category: "Makan & Minum", id: "teh", hanzi: "茶", pinyin: "chá" },
+            { category: "Makan & Minum", id: "berapa harganya", hanzi: "多少钱？", pinyin: "duōshao qián?" },
+
+            // Kategori: Sehari-hari
+            { category: "Sehari-hari", id: "saya", hanzi: "我", pinyin: "wǒ" },
+            { category: "Sehari-hari", id: "kamu", hanzi: "你", pinyin: "nǐ" },
+            { category: "Sehari-hari", id: "dia", hanzi: "他 / 她", pinyin: "tā" },
+            { category: "Sehari-hari", id: "ya / benar", hanzi: "是", pinyin: "shì" },
+            { category: "Sehari-hari", id: "bukan / tidak", hanzi: "不是", pinyin: "bú shì" },
+            { category: "Sehari-hari", id: "saya mau ini", hanzi: "我要这个", pinyin: "wǒ yào zhège" },
+            { category: "Sehari-hari", id: "kamu pergi ke mana", hanzi: "你去哪里？", pinyin: "nǐ qù nǎlǐ?" },
+            { category: "Sehari-hari", id: "saya tidak mengerti", hanzi: "我不明白", pinyin: "wǒ bù míngbai" },
+            { category: "Sehari-hari", id: "tolong bantu saya", hanzi: "请帮我", pinyin: "qǐng bāng wǒ" },
+            { category: "Sehari-hari", id: "rumah", hanzi: "家", pinyin: "jiā" }
+        ];
+
+        // State Aplikasi
+        let direction = 'id-to-zh'; // 'id-to-zh' atau 'zh-to-id'
+        let activeCategory = 'Sapaan';
+        let currentResult = {
+            main: '',
+            pinyin: '',
+            lang: 'zh-CN'
+        };
+
+        // State Pengenalan Suara (Speech Recognition)
+        let recognition = null;
+        let isRecording = false;
+        let activeVoiceDirection = null; // 'id-to-zh' atau 'zh-to-id'
+        let finalTranscriptBuffer = '';
+
+        // Elemen DOM Navigasi Tab
+        const navTabBtns = document.querySelectorAll('.nav-tab-btn');
+        const tabSections = {
+            voice: document.getElementById('tab-voice'),
+            text: document.getElementById('tab-text'),
+            vocab: document.getElementById('tab-vocab')
+        };
+
+        // Elemen DOM Fitur Percakapan Suara (VN)
+        const autoSpeakToggle = document.getElementById('autoSpeakToggle');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const chatContainer = document.getElementById('chatContainer');
+        const chatEmptyState = document.getElementById('chatEmptyState');
+        const recordingOverlay = document.getElementById('recordingOverlay');
+        const recordingStatusLabel = document.getElementById('recordingStatusLabel');
+        const interimTranscript = document.getElementById('interimTranscript');
+        const stopRecordBtn = document.getElementById('stopRecordBtn');
+        const micIdBtn = document.getElementById('micIdBtn');
+        const micZhBtn = document.getElementById('micZhBtn');
+        const speechWarningBox = document.getElementById('speechWarningBox');
+
+        // Elemen DOM Fitur Teks & Kamus
+        const sourceLangLabel = document.getElementById('sourceLangLabel');
+        const targetLangLabel = document.getElementById('targetLangLabel');
+        const swapLangBtn = document.getElementById('swapLangBtn');
+        const inputText = document.getElementById('inputText');
+        const clearInputBtn = document.getElementById('clearInputBtn');
+        const speakSourceBtn = document.getElementById('speakSourceBtn');
+        const translateBtn = document.getElementById('translateBtn');
+        const resultBox = document.getElementById('resultBox');
+        const loadingBox = document.getElementById('loadingBox');
+        const translatedMain = document.getElementById('translatedMain');
+        const translatedPinyin = document.getElementById('translatedPinyin');
+        const sourceTag = document.getElementById('sourceTag');
+        const speakTargetBtn = document.getElementById('speakTargetBtn');
+        const copyResultBtn = document.getElementById('copyResultBtn');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const vocabList = document.getElementById('vocabList');
+        const networkBadge = document.getElementById('networkBadge');
+        const toastEl = document.getElementById('toast');
+
+        let toastTimer = null;
+
+        /**
+         * Berpindah antar tab utama: Suara (VN), Teks, atau Kamus
+         */
+        function switchMainTab(tabKey) {
+            // Hentikan rekaman jika pengguna pindah tab
+            if (isRecording && recognition) {
+                recognition.stop();
+            }
+
+            Object.keys(tabSections).forEach(key => {
+                if (key === tabKey) {
+                    tabSections[key].classList.remove('hidden');
+                } else {
+                    tabSections[key].classList.add('hidden');
+                }
+            });
+
+            navTabBtns.forEach(btn => {
+                if (btn.dataset.tab === tabKey) {
+                    btn.className = 'nav-tab-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-rose-700 shadow-xs transition flex items-center justify-center gap-1.5';
+                } else {
+                    btn.className = 'nav-tab-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium text-rose-100 hover:bg-white/10 transition flex items-center justify-center gap-1.5';
+                }
+            });
+        }
+
+        /**
+         * Menampilkan notifikasi singkat di bagian bawah layar
+         */
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove('hidden');
+            toastEl.classList.add('toast-show');
+            
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('hidden');
+                toastEl.classList.remove('toast-show');
+            }, 2800);
+        }
+
+        /**
+         * Memperbarui status koneksi Online / Offline di header
+         */
+        function updateNetworkStatus() {
+            if (navigator.onLine) {
+                networkBadge.textContent = 'Online';
+                networkBadge.className = 'text-xs bg-emerald-500/25 border border-emerald-300/40 text-emerald-50 px-2.5 py-1 rounded-full font-medium';
+            } else {
+                networkBadge.textContent = 'Offline (Kamus Lokal)';
+                networkBadge.className = 'text-xs bg-amber-500/30 border border-amber-300/40 text-amber-50 px-2.5 py-1 rounded-full font-medium';
+            }
+        }
+
+        /**
+         * Menghasilkan Pinyin dari teks Hanzi menggunakan pustaka pinyin-pro
+         */
+        function generatePinyin(hanziText) {
+            try {
+                if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+                    return window.pinyinPro.pinyin(hanziText, { toneType: 'symbol' });
+                }
+            } catch (e) {
+                console.warn('Pustaka pinyin-pro belum siap:', e);
+            }
+            return '';
+        }
+
+        /**
+         * Memutar suara pelafalan menggunakan Web Speech API (Text-to-Speech)
+         */
+        function speakText(text, langCode) {
+            if (!text || !text.trim()) {
+                showToast('Tidak ada teks untuk dibacakan.');
+                return;
+            }
+
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser Anda belum mendukung fitur suara.');
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = langCode;
+                utterance.rate = langCode === 'zh-CN' ? 0.88 : 0.96;
+
+                const voices = window.speechSynthesis.getVoices();
+                const matchedVoice = voices.find(v => v.lang.toLowerCase().includes(langCode.toLowerCase()));
+                if (matchedVoice) {
+                    utterance.voice = matchedVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.error('Kesalahan TTS:', err);
+                showToast('Gagal memutar suara pada perangkat ini.');
+            }
+        }
+
+        /**
+         * Mencari kecocokan di kamus lokal (Offline)
+         */
+        function searchLocalDictionary(query, dir) {
+            const cleanQuery = query.trim().toLowerCase().replace(/[?.!,？。！]/g, '');
+            if (!cleanQuery) return null;
+
+            if (dir === 'id-to-zh') {
+                return VOCAB_DATA.find(item => item.id.toLowerCase() === cleanQuery) || null;
+            } else {
+                return VOCAB_DATA.find(item => item.hanzi.replace(/[?.!,？。！]/g, '') === cleanQuery) || null;
+            }
+        }
+
+        /**
+         * Layanan terjemahan terpadu (mengembalikan objek hasil untuk mode Suara maupun Teks)
+         */
+        async function performTranslationService(rawText, dir) {
+            const localMatch = searchLocalDictionary(rawText, dir);
+
+            // Jika sedang offline, gunakan kamus lokal
+            if (!navigator.onLine) {
+                if (localMatch) {
+                    return {
+                        success: true,
+                        sourceLabel: 'Kamus Offline',
+                        hanzi: localMatch.hanzi,
+                        pinyin: localMatch.pinyin,
+                        id: localMatch.id
+                    };
+                }
+                return {
+                    success: false,
+                    error: 'Anda sedang offline. Hanya kosakata dasar yang tersedia.'
+                };
+            }
+
+            const langPair = dir === 'id-to-zh' ? 'id|zh-CN' : 'zh-CN|id';
+            const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(rawText)}&langpair=${langPair}`;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8500);
+
+                const response = await fetch(apiUrl, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error('Respons server bermasalah');
+                }
+
+                const data = await response.json();
+                if (data && data.responseData && data.responseData.translatedText) {
+                    const apiTranslated = data.responseData.translatedText;
+
+                    if (dir === 'id-to-zh') {
+                        const pinyinStr = localMatch ? localMatch.pinyin : generatePinyin(apiTranslated);
+                        return {
+                            success: true,
+                            sourceLabel: 'Online',
+                            hanzi: apiTranslated,
+                            pinyin: pinyinStr,
+                            id: rawText
+                        };
+                    } else {
+                        const sourcePinyin = localMatch ? localMatch.pinyin : generatePinyin(rawText);
+                        return {
+                            success: true,
+                            sourceLabel: 'Online',
+                            hanzi: rawText,
+                            pinyin: sourcePinyin,
+                            id: apiTranslated
+                        };
+                    }
+                }
+                throw new Error('Data terjemahan kosong');
+            } catch (error) {
+                console.warn('API Terjemahan gagal, beralih ke kamus lokal:', error);
+                if (localMatch) {
+                    return {
+                        success: true,
+                        sourceLabel: 'Kamus Cadangan',
+                        hanzi: localMatch.hanzi,
+                        pinyin: localMatch.pinyin,
+                        id: localMatch.id
+                    };
+                }
+                return {
+                    success: false,
+                    error: 'Koneksi terganggu. Periksa jaringan internet Anda.'
+                };
+            }
+        }
+
+        /* =====================================================================
+         * LOGIKA FITUR BARU: PERCAKAPAN SUARA DUA ARAH (VOICE NOTE / SPEECH)
+         * ===================================================================== */
+
+        /**
+         * Inisialisasi Web Speech API (SpeechRecognition)
+         */
+        function initSpeechRecognition() {
+            const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognitionAPI) {
+                speechWarningBox.classList.remove('border-amber-200/80');
+                speechWarningBox.classList.add('border-rose-300', 'bg-rose-50', 'text-rose-800');
+                return null;
+            }
+
+            const rec = new SpeechRecognitionAPI();
+            rec.continuous = false; // Otomatis berhenti saat pembicara selesai satu kalimat (to the point)
+            rec.interimResults = true; // Tampilkan teks sementara saat sedang bicara
+            rec.maxAlternatives = 1;
+
+            rec.onstart = () => {
+                isRecording = true;
+                finalTranscriptBuffer = '';
+                recordingOverlay.classList.remove('hidden');
+                
+                if (activeVoiceDirection === 'id-to-zh') {
+                    recordingStatusLabel.textContent = '🇮🇩 Mendengarkan Bahasa Indonesia...';
+                    micIdBtn.classList.add('mic-recording', 'ring-4', 'ring-rose-300');
+                    micZhBtn.classList.add('opacity-50');
+                } else {
+                    recordingStatusLabel.textContent = '🇨🇳 Mendengarkan Bahasa Mandarin...';
+                    micZhBtn.classList.add('mic-recording', 'ring-4', 'ring-amber-300');
+                    micIdBtn.classList.add('opacity-50');
+                }
+                interimTranscript.textContent = 'Silakan bicara sekarang...';
+            };
+
+            rec.onresult = (event) => {
+                let interim = '';
+                let finalStr = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalStr += event.results[i][0].transcript;
+                    } else {
+                        interim += event.results[i][0].transcript;
+                    }
+                }
+
+                if (finalStr) {
+                    finalTranscriptBuffer += finalStr;
+                }
+                interimTranscript.textContent = finalTranscriptBuffer || interim || 'Mendengarkan...';
+            };
+
+            rec.onerror = (event) => {
+                console.error('SpeechRecognition error:', event.error);
+                resetRecordingUI();
+
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    showToast('Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser.');
+                } else if (event.error === 'no-speech') {
+                    showToast('Suara tidak terdengar. Coba tekan tombol dan bicara lebih dekat.');
+                } else if (event.error === 'network') {
+                    showToast('Pengenalan suara membutuhkan koneksi internet.');
+                } else {
+                    showToast(`Rekaman berhenti (${event.error}).`);
+                }
+            };
+
+            rec.onend = async () => {
+                const spokenText = finalTranscriptBuffer.trim();
+                const currentDir = activeVoiceDirection;
+                resetRecordingUI();
+
+                if (spokenText && currentDir) {
+                    await processVoiceConversationTurn(spokenText, currentDir);
+                }
+            };
+
+            return rec;
+        }
+
+        /**
+         * Mengembalikan tampilan tombol mikrofon ke kondisi semula
+         */
+        function resetRecordingUI() {
+            isRecording = false;
+            recordingOverlay.classList.add('hidden');
+            micIdBtn.classList.remove('mic-recording', 'ring-4', 'ring-rose-300', 'opacity-50');
+            micZhBtn.classList.remove('mic-recording', 'ring-4', 'ring-amber-300', 'opacity-50');
+        }
+
+        /**
+         * Memulai atau menghentikan rekaman suara untuk arah bahasa tertentu
+         */
+        function toggleVoiceCapture(dir) {
+            if (!recognition) {
+                recognition = initSpeechRecognition();
+            }
+
+            if (!recognition) {
+                showToast('Browser ini belum mendukung rekam suara langsung. Gunakan Chrome di Android.');
+                return;
+            }
+
+            // Hentikan suara TTS yang sedang berbicara agar tidak masuk ke mikrofon
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            // Jika sedang merekam arah yang sama, hentikan dan proses hasil
+            if (isRecording && activeVoiceDirection === dir) {
+                recognition.stop();
+                return;
+            }
+
+            // Jika sedang merekam arah lain, hentikan dulu
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+
+            activeVoiceDirection = dir;
+            recognition.lang = dir === 'id-to-zh' ? 'id-ID' : 'zh-CN';
+
+            try {
+                recognition.start();
+            } catch (err) {
+                console.warn('Gagal memulai SpeechRecognition:', err);
+                resetRecordingUI();
+            }
+        }
+
+        /**
+         * Memproses hasil ucapan menjadi gelembung terjemahan dan membacakannya otomatis
+         */
+        async function processVoiceConversationTurn(spokenText, dir) {
+            // Sembunyikan empty state
+            if (chatEmptyState) {
+                chatEmptyState.classList.add('hidden');
+            }
+
+            // Buat gelembung sementara dengan indikator menerjemahkan
+            const bubbleId = 'msg-' + Date.now();
+            appendChatBubble({
+                id: bubbleId,
+                dir: dir,
+                sourceText: spokenText,
+                targetMain: 'Menerjemahkan...',
+                targetPinyin: '',
+                isLoading: true
+            });
+
+            // Terjemahkan teks hasil ucapan
+            const result = await performTranslationService(spokenText, dir);
+
+            if (!result.success) {
+                updateChatBubbleError(bubbleId, result.error);
+                showToast(result.error);
+                return;
+            }
+
+            let targetMainText = '';
+            let targetSubPinyin = '';
+            let targetLangCode = 'zh-CN';
+
+            if (dir === 'id-to-zh') {
+                targetMainText = result.hanzi;
+                targetSubPinyin = result.pinyin;
+                targetLangCode = 'zh-CN';
+            } else {
+                targetMainText = result.id.charAt(0).toUpperCase() + result.id.slice(1);
+                targetSubPinyin = result.pinyin ? `Pinyin: ${result.pinyin}` : '';
+                targetLangCode = 'id-ID';
+            }
+
+            // Perbarui gelembung dengan hasil akhir
+            updateChatBubbleSuccess(bubbleId, {
+                dir: dir,
+                sourceText: spokenText,
+                targetMain: targetMainText,
+                targetPinyin: targetSubPinyin,
+                targetLangCode: targetLangCode
+            });
+
+            // Auto-Speak hasil terjemahan jika sakelar aktif
+            if (autoSpeakToggle.checked) {
+                speakText(targetMainText, targetLangCode);
+            }
+        }
+
+        /**
+         * Menambahkan gelembung percakapan baru ke layar
+         */
+        function appendChatBubble({ id, dir, sourceText, targetMain, targetPinyin, isLoading }) {
+            const isIdSpeaker = dir === 'id-to-zh';
+            const wrapper = document.createElement('div');
+            wrapper.id = id;
+            wrapper.className = isIdSpeaker
+                ? 'flex flex-col items-end space-y-1'
+                : 'flex flex-col items-start space-y-1';
+
+            const labelText = isIdSpeaker ? '🇮🇩 Anda (Indonesia → Mandarin)' : '🇨🇳 Lawan Bicara (Mandarin → Indonesia)';
+            const cardStyle = isIdSpeaker
+                ? 'bg-rose-600 text-white rounded-2xl rounded-tr-xs shadow-xs max-w-[88%] p-3.5'
+                : 'bg-white text-slate-800 border border-amber-200 rounded-2xl rounded-tl-xs shadow-xs max-w-[88%] p-3.5';
+
+            const sourceTextStyle = isIdSpeaker
+                ? 'text-xs text-rose-100 border-b border-rose-500/60 pb-1.5 mb-1.5'
+                : 'text-sm font-chinese text-slate-500 border-b border-slate-100 pb-1.5 mb-1.5';
+
+            wrapper.innerHTML = `
+                <span class="text-[11px] font-medium text-slate-400 px-1">${labelText}</span>
+                <div class="${cardStyle}">
+                    <p class="${sourceTextStyle}">${escapeHtml(sourceText)}</p>
+                    <div class="bubble-body">
+                        <p class="text-sm italic opacity-80">${escapeHtml(targetMain)}</p>
+                    </div>
+                </div>
+            `;
+
+            chatContainer.appendChild(wrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        /**
+         * Memperbarui gelembung percakapan setelah terjemahan berhasil
+         */
+        function updateChatBubbleSuccess(id, { dir, targetMain, targetPinyin, targetLangCode }) {
+            const wrapper = document.getElementById(id);
+            if (!wrapper) return;
+
+            const isIdSpeaker = dir === 'id-to-zh';
+            const bodyEl = wrapper.querySelector('.bubble-body');
+
+            const mainClass = isIdSpeaker
+                ? 'text-xl sm:text-2xl font-bold font-chinese text-white leading-snug break-words'
+                : 'text-lg sm:text-xl font-bold text-slate-900 leading-snug break-words';
+
+            const pinyinClass = isIdSpeaker
+                ? 'text-xs sm:text-sm font-medium text-rose-100 mt-0.5 break-words'
+                : 'text-xs font-medium text-amber-700 mt-0.5 break-words';
+
+            const btnClass = isIdSpeaker
+                ? 'mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition active:scale-95'
+                : 'mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition active:scale-95';
+
+            bodyEl.innerHTML = `
+                <p class="${mainClass}">${escapeHtml(targetMain)}</p>
+                ${targetPinyin ? `<p class="${pinyinClass}">${escapeHtml(targetPinyin)}</p>` : ''}
+                <button type="button" class="replay-voice-btn ${btnClass}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <span>Putar Ulang Suara</span>
+                </button>
+            `;
+
+            const replayBtn = bodyEl.querySelector('.replay-voice-btn');
+            replayBtn.addEventListener('click', () => {
+                speakText(targetMain, targetLangCode);
+            });
+
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        /**
+         * Memperbarui gelembung percakapan jika terjadi gagal terjemahan
+         */
+        function updateChatBubbleError(id, errorMsg) {
+            const wrapper = document.getElementById(id);
+            if (!wrapper) return;
+            const bodyEl = wrapper.querySelector('.bubble-body');
+            bodyEl.innerHTML = `<p class="text-xs italic opacity-90">⚠️ ${escapeHtml(errorMsg)}</p>`;
+        }
+
+        /**
+         * Escape HTML untuk keamanan teks hasil ucapan/API
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* =====================================================================
+         * LOGIKA FITUR PENERJEMAH TEKS MANUAL & KAMUS DASAR
+         * ===================================================================== */
+
+        /**
+         * Fungsi utama untuk menerjemahkan teks pada tab Teks
+         */
+        async function handleTranslate() {
+            const rawText = inputText.value.trim();
+            if (!rawText) {
+                showToast('Silakan ketik kata atau kalimat terlebih dahulu.');
+                inputText.focus();
+                return;
+            }
+
+            resultBox.classList.add('hidden');
+            loadingBox.classList.remove('hidden');
+
+            const result = await performTranslationService(rawText, direction);
+            loadingBox.classList.add('hidden');
+
+            if (result.success) {
+                displayTranslationResult(result, direction, result.sourceLabel);
+            } else {
+                showToast(result.error);
+            }
+        }
+
+        /**
+         * Menampilkan hasil terjemahan ke antarmuka tab Teks
+         */
+        function displayTranslationResult(item, dir, sourceLabel) {
+            sourceTag.textContent = sourceLabel;
+
+            if (dir === 'id-to-zh') {
+                translatedMain.textContent = item.hanzi;
+                translatedMain.classList.add('font-chinese');
+                translatedPinyin.textContent = item.pinyin ? `Cara baca: ${item.pinyin}` : '';
+                currentResult = {
+                    main: item.hanzi,
+                    pinyin: item.pinyin,
+                    lang: 'zh-CN'
+                };
+            } else {
+                const formattedId = item.id.charAt(0).toUpperCase() + item.id.slice(1);
+                translatedMain.textContent = formattedId;
+                translatedMain.classList.remove('font-chinese');
+                translatedPinyin.textContent = item.pinyin ? `Pinyin asal: ${item.pinyin}` : '';
+                currentResult = {
+                    main: formattedId,
+                    pinyin: item.pinyin,
+                    lang: 'id-ID'
+                };
+            }
+
+            resultBox.classList.remove('hidden');
+        }
+
+        /**
+         * Menukar arah bahasa terjemahan (Indonesia <-> Mandarin)
+         */
+        function swapLanguages() {
+            direction = direction === 'id-to-zh' ? 'zh-to-id' : 'id-to-zh';
+            
+            if (direction === 'id-to-zh') {
+                sourceLangLabel.textContent = '🇮🇩 Indonesia';
+                sourceLangLabel.className = 'font-semibold text-sm text-slate-700';
+                targetLangLabel.textContent = '🇨🇳 Mandarin';
+                targetLangLabel.className = 'font-semibold text-sm text-rose-700';
+                inputText.placeholder = 'Ketik kata atau kalimat bahasa Indonesia di sini...';
+                inputText.classList.remove('font-chinese');
+            } else {
+                sourceLangLabel.textContent = '🇨🇳 Mandarin';
+                sourceLangLabel.className = 'font-semibold text-sm text-rose-700';
+                targetLangLabel.textContent = '🇮🇩 Indonesia';
+                targetLangLabel.className = 'font-semibold text-sm text-slate-700';
+                inputText.placeholder = 'Ketik atau tempel karakter Hanzi Mandarin di sini...';
+                inputText.classList.add('font-chinese');
+            }
+
+            if (!resultBox.classList.contains('hidden') && currentResult.main) {
+                inputText.value = currentResult.main;
+                toggleClearButton();
+                handleTranslate();
+            }
+        }
+
+        /**
+         * Menampilkan atau menyembunyikan tombol hapus teks input
+         */
+        function toggleClearButton() {
+            if (inputText.value.length > 0) {
+                clearInputBtn.classList.remove('hidden');
+            } else {
+                clearInputBtn.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Menyalin hasil terjemahan ke clipboard
+         */
+        function copyTranslation() {
+            if (!currentResult.main) return;
+
+            const textToCopy = currentResult.pinyin && direction === 'id-to-zh'
+                ? `${currentResult.main} (${currentResult.pinyin})`
+                : currentResult.main;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Berhasil disalin ke papan klip!');
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+
+            document.body.removeChild(tempTextarea);
+        }
+
+        /**
+         * Merender tab kategori dan daftar kosakata dasar sehari-hari
+         */
+        function renderVocabularySection() {
+            const categories = [...new Set(VOCAB_DATA.map(item => item.category))];
+            
+            categoryTabs.innerHTML = '';
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isActive = cat === activeCategory;
+                btn.className = isActive
+                    ? 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white shadow-xs whitespace-nowrap transition'
+                    : 'px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition';
+                btn.textContent = cat;
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    renderVocabularySection();
+                });
+                categoryTabs.appendChild(btn);
+            });
+
+            const filteredItems = VOCAB_DATA.filter(item => item.category === activeCategory);
+            vocabList.innerHTML = '';
+
+            filteredItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-2xs hover:border-rose-300 transition flex items-center justify-between gap-3 cursor-pointer active:bg-rose-50/40';
+                
+                // Ketuk kartu untuk memuat ke tab Teks
+                card.addEventListener('click', () => {
+                    switchMainTab('text');
+                    direction = 'id-to-zh';
+                    sourceLangLabel.textContent = '🇮🇩 Indonesia';
+                    targetLangLabel.textContent = '🇨🇳 Mandarin';
+                    inputText.value = item.id;
+                    toggleClearButton();
+                    displayTranslationResult(item, 'id-to-zh', 'Kamus Dasar');
+                });
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'min-w-0 flex-1';
+                infoDiv.innerHTML = `
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                        <span class="text-xl font-bold text-slate-900 font-chinese">${item.hanzi}</span>
+                        <span class="text-xs font-semibold text-rose-600">${item.pinyin}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 capitalize mt-0.5 truncate">${item.id}</p>
+                `;
+
+                const audioBtn = document.createElement('button');
+                audioBtn.type = 'button';
+                audioBtn.title = `Dengar pengucapan ${item.hanzi}`;
+                audioBtn.className = 'p-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 active:scale-90 transition shrink-0';
+                audioBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                `;
+
+                audioBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    speakText(item.hanzi, 'zh-CN');
+                });
+
+                card.appendChild(infoDiv);
+                card.appendChild(audioBtn);
+                vocabList.appendChild(card);
+            });
+        }
+
+        // Event Listeners Navigasi Tab
+        navTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchMainTab(btn.dataset.tab);
+            });
+        });
+
+        // Event Listeners Percakapan Suara (VN)
+        micIdBtn.addEventListener('click', () => toggleVoiceCapture('id-to-zh'));
+        micZhBtn.addEventListener('click', () => toggleVoiceCapture('zh-to-id'));
+        stopRecordBtn.addEventListener('click', () => {
+            if (isRecording && recognition) {
+                recognition.stop();
+            }
+        });
+
+        clearChatBtn.addEventListener('click', () => {
+            chatContainer.innerHTML = '';
+            chatContainer.appendChild(chatEmptyState);
+            chatEmptyState.classList.remove('hidden');
+            showToast('Riwayat percakapan dibersihkan.');
+        });
+
+        // Event Listeners Tab Teks
+        swapLangBtn.addEventListener('click', swapLanguages);
+        translateBtn.addEventListener('click', handleTranslate);
+        
+        inputText.addEventListener('input', toggleClearButton);
+        inputText.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleTranslate();
+            }
+        });
+
+        clearInputBtn.addEventListener('click', () => {
+            inputText.value = '';
+            toggleClearButton();
+            resultBox.classList.add('hidden');
+            inputText.focus();
+        });
+
+        speakSourceBtn.addEventListener('click', () => {
+            const sourceLangCode = direction === 'id-to-zh' ? 'id-ID' : 'zh-CN';
+            speakText(inputText.value, sourceLangCode);
+        });
+
+        speakTargetBtn.addEventListener('click', () => {
+            speakText(currentResult.main, currentResult.lang);
+        });
+
+        copyResultBtn.addEventListener('click', copyTranslation);
+
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+
+        // Inisialisasi saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            updateNetworkStatus();
+            renderVocabularySection();
+            recognition = initSpeechRecognition();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        });
+    </script>
+</body>
+</html>
